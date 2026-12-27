@@ -4,10 +4,10 @@ const p = computed(() => props.section.props)
 const company = useRhCompany()
 const v = computed(() => company.values.value)
 const wa = computed(() => company.whatsappUrl())
-// O contato fica no painel da loja e o WhatsApp dela abre com a mensagem ja escrita.
+// O contato fica no painel da loja; o WhatsApp dela e opcional depois do envio.
 const { editing } = useRhSite()
 const lead = useRhLead()
-const status = lead.status
+const { status, continueUrl } = lead
 const form = reactive({ nome: '', whatsapp: '', email: '', mensagem: '', website: '' })
 function send() {
   if (editing.value) return
@@ -34,7 +34,7 @@ function send() {
         <label>Mensagem<textarea v-model="form.mensagem" name="mensagem" required /></label>
         <input v-model="form.website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <div><button class="btn btn-primary" type="submit"><RhText path="button" :value="p.button" ph="Botão" /></button></div>
-        <p v-if="status" role="status">{{ status }}</p>
+        <p v-if="status" role="status">{{ status }} <a v-if="continueUrl" :href="continueUrl" target="_blank" rel="noopener" data-rh-lead="off" class="link">Continuar no WhatsApp</a></p>
       </form>
     </div>
   </section>
