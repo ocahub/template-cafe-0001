@@ -4,12 +4,15 @@ const p = computed(() => props.section.props)
 const company = useRhCompany()
 const v = computed(() => company.values.value)
 const wa = computed(() => company.whatsappUrl())
-// A mensagem vai pelo WhatsApp da loja, ja escrita.
-const form = reactive({ nome: '', whatsapp: '', email: '', mensagem: '' })
+// O contato fica no painel da loja e o WhatsApp dela abre com a mensagem ja escrita.
+const { editing } = useRhSite()
+const lead = useRhLead()
+const status = lead.status
+const form = reactive({ nome: '', whatsapp: '', email: '', mensagem: '', website: '' })
 function send() {
+  if (editing.value) return
   const text = `Olá! Sou ${form.nome}${form.whatsapp ? ` (${form.whatsapp})` : ''}, ${form.email}.\n\n${form.mensagem}`
-  const url = company.whatsappUrl(text)
-  if (url) window.open(url, '_blank', 'noopener')
+  void lead.send({ name: form.nome, phone: form.whatsapp, email: form.email, message: form.mensagem, website: form.website }, { text, source: 'contato' })
 }
 </script>
 
@@ -29,7 +32,9 @@ function send() {
         </div>
         <label>E-mail<input v-model="form.email" name="email" type="email" autocomplete="email" required></label>
         <label>Mensagem<textarea v-model="form.mensagem" name="mensagem" required /></label>
+        <input v-model="form.website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <div><button class="btn btn-primary" type="submit"><RhText path="button" :value="p.button" ph="Botão" /></button></div>
+        <p v-if="status" role="status">{{ status }}</p>
       </form>
     </div>
   </section>
